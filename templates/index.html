@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HIS INCIDENT MANAGER</title>
+</head>
+<body>
+    <h1>HIS INCIDENT MANAGER</h1>
+    <h2>Report a New Incident</h2>
+    <form method="POST" action="/report">
+        <label>Department:</label>
+        <select name="department" required>
+            <option value="">Select Department</option>
+            <option value="Reception">Reception</option>
+            <option value="Triage">Triage</option>
+            <option value="Clinician">Clinician</option>
+            <option value="Laboratory">Laboratory</option>
+            <option value="Pharmacy">Pharmacy</option>
+            <option value="Inpatient">Inpatient</option>
+        </select>
+        <br>
+        <label for="">User Role:</label>
+        <input type="text" name="user_role" required>
+        <br>
+        <label for="">Incident Category:</label>
+        <select name="category" id="" required>
+            <option>Select Category</option>
+            <option>Access and Permissions</option>
+            <option>Network connectivity</option>
+            <option>Data entry</option>
+            <option>System intergration</option>
+            <option>Performance</option>
+            <option>Application error</option>
+            <option>User error</option>
+        </select>
+        <br>
+        <label for="">Problem Description:</label>
+        <br>
+        <textarea name="description" id="" cols="30" rows="5" required></textarea>
+        <label for="">Priority</label>
+        <select name="priority" id="" required>
+            <option>Select Priority</option>
+            <option>Low</option>
+            <option>Medium</option>
+            <option>High</option>
+            <option>Critical</option>
+        </select>
+        <br>
+        <button type="submit">Submit Incident</button>
+    </form>
+</body>
+</html>

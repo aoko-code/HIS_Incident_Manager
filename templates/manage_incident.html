@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Incident</title>
+</head>
+<body>
+    <h1>Manage incident #{{ incident.id }}</h1>
+    <p><strong>Department: </strong>{{ incident.department }}</p>
+    <p><strong>Problem: </strong>{{ incident.description }}</p>
+    <p><strong>Current status: </strong>{{ incident.status }}</p>
+
+    <form method="POST">
+        <label>Assigned Technician</label>
+        <input type="text" name="assigned_to" value="{{ incident.assigned_to or '' }}">
+        <br>
+        <label>Status: </label>
+        <select name="status">
+            {% for status in ["Open", "In Progress", "Resolved", "Closed"] %}
+            <option value="{{ status }}" 
+            {% if incident.status == status %}selected{% endif %}>{{ status }}</option>
+            {% endfor %}
+        </select>
+        <br>
+        <label for="">Resolution Notes: </label>
+        <br>
+        <textarea name="resolution" id="" cols="30" rows="3">{{ incident.resolution or '' }}</textarea>
+        <br>
+        <button type="submit">Save Changes</button>
+
+    </form>
+    <p><a href="/dashboard">Back to Dashboard</a></p>
+</body>
+</html>
