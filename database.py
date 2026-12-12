@@ -17,7 +17,7 @@ def create_table():
         category TEXT NOT NULL,
         description TEXT NOT NULL,
         priority TEXT NOT NULL,
-        status TEXT DEFAULT 'open',
+        status TEXT DEFAULT 'Open',
         assigned_to TEXT,
         resolution TEXT,
         date_resolved TEXT

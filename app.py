@@ -68,6 +68,18 @@ def dashboard():
     query += " ORDER BY id DESC "
 
     incidents = connection.execute(query, parameters).fetchall()
+    stats = connection.execute("""
+    SELECT
+    COUNT(*) AS total,
+    SUM(CASE WHEN status = 'Open' THEN 1 ELSE 0 END) AS open,
+    SUM(CASE WHEN status = 'In Progress' THEN 1 ELSE 0 END) AS in_progress,
+    SUM(CASE WHEN status = 'Resolved' THEN 1 ELSE 0 END) AS resolved
+    FROM incidents """).fetchone()
+    department_stats = connection.execute("""
+    SELECT department, COUNT(*) AS total
+    FROM incidents
+    GROUP BY department
+    ORDER BY total DESC """).fetchall()
 
     connection.close()
 
@@ -90,7 +102,9 @@ def dashboard():
     selected_department=department, 
     selected_status=status, 
     selected_priority=priority,
-    search=search) #remember user selection
+    search=search,
+    stats=stats,
+    department_stats=department_stats) #remember user selection
 
 @app.route("/update_status/<int:incident_id>", methods=["POST"])
 def update_status(incident_id):

@@ -4,9 +4,69 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HIS Incident Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .dashboard-stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        .stat-card {
+            border: 1px solid #c7bebe;
+            padding: 15px;
+            width: 180px;
+            border-radius: 8px;
+            background-color: goldenrod;
+            box-sizing: border-box;
+        }
+        .stat-card p {
+            font-size: 28px;
+            font-weight: bold;
+        }
+    </style>
 </head>
 <body>
     <h1>HIS Incident Management Dashboard</h1>
+    <div class="dashboard-stats">
+        <div class="stat-card">
+            <h3>Total Incidents</h3>
+            <p>{{ stats.total }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Open Incidents</h3>
+            <p>{{ stats.open }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>In Progress</h3>
+            <p>{{ stats.in_progress }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Resolved</h3>
+            <p>{{ stats.resolved }}</p>
+        </div>
+    </div>
+    <h2>Incidents by Department</h2>
+    <table border="1" cellpadding="8">
+        <thead>
+            <tr>
+                <th>Department</th>
+                <th>Total Incidents</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in department_stats %}
+            <tr>
+                <td>{{ item.department }}</td>
+            <td>{{ item.total }}</td>
+            </tr>
+            {% else %}
+            <tr>
+            <td colspan="2">No incidents recorded yet</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
     <p>
         <a href="/">Report new incident</a>
     </p>
