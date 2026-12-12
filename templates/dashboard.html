@@ -45,6 +45,10 @@
             <h3>Resolved</h3>
             <p>{{ stats.resolved }}</p>
         </div>
+        <div class="stat-card">
+            <h3>Resolution rate</h3>
+            <p>{{ resolution_rate }}%</p>
+        </div>
     </div>
     <h2>Incidents by Department</h2>
     <table border="1" cellpadding="8">
@@ -67,6 +71,59 @@
         {% endfor %}
         </tbody>
     </table>
+    <h2>Incidents by Department Chart</h2>
+    <div style="width: 100%; max-width: 700px;">
+        <canvas id="departmentChart"></canvas>
+    </div>
+    <script>
+        const departmentLables = [
+            {% for item in department_stats %}
+            {{ item.department | tojson }}
+            {% if not loop.last %},
+            {% endif %}
+            {% endfor %}
+        ];
+        const departmentTotals = [
+            {% for item in department_stats %}
+            {{ item.total }}{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ];
+        const ctx = document.getElementById('departmentChart');
+        new Chart(ctx, {
+            type:'bar',
+            data:{
+                labels: departmentLables,
+                datasets:[{
+                    label:'Number of Incidents',
+                    data: departmentTotals,
+                    backgroundColor: 'rgba(54, 160, 230, 0.6)',
+                    borderColor: 'rgba(40, 130, 200, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options:{
+                responsive: true,
+                scales:{
+                    y:{
+                        beginAtZero: true,
+                        ticks:{
+                            stepSize: 1
+                        },
+                        title:{
+                            display: true,
+                            text:'Number of Incidents'
+                        }
+                    },
+                    x:{
+                        title:{
+                            display: true,
+                            text:'Department'
+                        }
+                    }
+                }
+            }
+        });
+    </script>
     <p>
         <a href="/">Report new incident</a>
     </p>

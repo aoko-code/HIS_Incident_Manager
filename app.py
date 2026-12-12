@@ -26,16 +26,18 @@ def report_incident():
         user_role,
         category,
         description,
-        priority
+        priority, 
+        status
     )
     VALUES
-    (datetime('now'), ?, ?, ?, ?, ?)
+    (datetime('now'), ?, ?, ?, ?, ?, ?)
     """, (
     department,
     user_role,
     category,
     description,
-    priority))
+    priority,
+    "Open"))
 
     connection.commit()
     connection.close()
@@ -50,12 +52,12 @@ def dashboard():
 
     connection = get_connection()
 
-    query = "SELECT *FROM incidents WHERE 1=1 "
+    query = "SELECT * FROM incidents WHERE 1=1"
     parameters = []
 
     if department:
         query += "AND department = ?"
-        parameters.append(status)
+        parameters.append(department)
     if status:
         query += "AND status = ?"
         parameters.append(status)
@@ -80,6 +82,15 @@ def dashboard():
     FROM incidents
     GROUP BY department
     ORDER BY total DESC """).fetchall()
+    performance = connection.execute("""
+    SELECT
+    COUNT(*) AS total,
+    SUM(CASE WHEN status = 'Resolved' THEN 1 ELSE 0 END) AS resolved
+    FROM incidents""").fetchone()
+
+    total = performance["total"]
+    resolved = performance["resolved"]
+    resolution_rate = (resolved / total * 100)if total > 0 else 0
 
     connection.close()
 
@@ -91,8 +102,9 @@ def dashboard():
         "Pharmacy",
         "Inpatient"
     ]
-    statuses = ["Open", "In Progress"," Resolved", "Closed"]
+    statuses = ["Open", "In Progress","Resolved", "Closed"]
     priorities = ["Low", "Medium", "High", "Critical"]
+
     
     return render_template("dashboard.html", 
     incidents=incidents, 
@@ -104,7 +116,9 @@ def dashboard():
     selected_priority=priority,
     search=search,
     stats=stats,
-    department_stats=department_stats) #remember user selection
+    department_stats=department_stats,
+    resolution_rate=round(resolution_rate, 1))
+    # resolution_rate=round(resolution_rate, 1)), #remember user selection
 
 @app.route("/update_status/<int:incident_id>", methods=["POST"])
 def update_status(incident_id):
