@@ -201,7 +201,16 @@ def manage_incident(incident_id):
         assigned_to = request.form["assigned_to"].strip()
         status = request.form["status"]
         resolution = request.form["resolution"].strip()
-        date_resolved = None
+        if status == "Resolved" and not resolution:
+            incident = connection.execute(
+                "SELECT * FROM incidents WHERE id = ?", (incident_id)).fetchone()
+            connection.close()
+            return render_template(
+                "manage_incident.html",
+                incident=incident,
+                error="Resolution notes are required before resolving an incident."), 400
+        else:
+            date_resolved = None
 
         if status == "Resolved":
             date_resolved = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -220,7 +229,7 @@ def manage_incident(incident_id):
     connection.close()
             
     if incident is None:
-        return "Incident not found", 404
+        return render_template("404.html"), 404
     return render_template("manage_incident.html", incident=incident)
         
 
