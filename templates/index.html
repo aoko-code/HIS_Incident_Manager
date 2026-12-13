@@ -4,24 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HIS INCIDENT MANAGER</title>
-    <style>
-        .dashboard-stats {
-            display: flex;
-            gap: 20px;
-            flex-wrap: wrap;
-            margin: 20px 0;
-        }
-        .start-card {
-            border: 1px solid #ccc;
-            padding: 15px;
-            width: 180px;
-            border-radius: 8px;
-        }
-        .start-card p {
-            font-size: 28px;
-            font-weight: bold;
-        }
-    </style>
+
 </head>
 <body>
     <h1>HIS INCIDENT MANAGER</h1>
@@ -38,31 +21,31 @@
             <option value="Inpatient">Inpatient</option>
         </select>
         <br>
-        <label for="">User Role:</label>
-        <input type="text" name="user_role" required>
+        <label for="user_role">User Role:</label>
+        <input type="text" name="user_role" name="user_role" minlength="2" maxlength="50" required>
         <br>
-        <label for="">Incident Category:</label>
-        <select name="category" id="" required>
-            <option>Select Category</option>
-            <option>Access and Permissions</option>
-            <option>Network connectivity</option>
-            <option>Data entry</option>
-            <option>System intergration</option>
-            <option>Performance</option>
-            <option>Application error</option>
-            <option>User error</option>
+        <label for="category">Incident Category:</label>
+        <select name="category" id="category" required>
+            <option value="">Select Category</option>
+            <option value="Access and Permissions">Access and Permissions</option>
+            <option value="Network connectivity">Network connectivity</option>
+            <option value="Data entry">Data entry</option>
+            <option value="System integration">System integration</option>
+            <option value="Performance">Performance</option>
+            <option value="Application error">Application error</option>
+            <option value="User error">User error</option>
         </select>
         <br>
-        <label for="">Problem Description:</label>
+        <label for="description">Problem Description:</label>
         <br>
-        <textarea name="description" id="" cols="30" rows="5" required></textarea>
-        <label for="">Priority</label>
-        <select name="priority" id="" required>
-            <option>Select Priority</option>
-            <option>Low</option>
-            <option>Medium</option>
-            <option>High</option>
-            <option>Critical</option>
+        <textarea name="description" id="description" cols="30" rows="5" minlength="10" maxlength="1000" required></textarea>
+        <label for="priority">Priority</label>
+        <select name="priority" id="priority" required>
+            <option value="">Select Priority</option>
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+            <option value="Critical">Critical</option>
         </select>
         <br>
         <button type="submit">Submit Incident</button>

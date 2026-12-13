@@ -49,6 +49,10 @@
             <h3>Resolution rate</h3>
             <p>{{ resolution_rate }}%</p>
         </div>
+        <div class="stat-card">
+            <h3>Average Resolution Time</h3>
+            <p>{{ average_hours }} hrs</p>
+        </div>        
     </div>
     <h2>Incidents by Department</h2>
     <table border="1" cellpadding="8">
@@ -71,10 +75,61 @@
         {% endfor %}
         </tbody>
     </table>
+    <h2>Department Performance</h2>
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Department</th>
+            <th>Total Incidents</th>
+            <th>Resolved</th>
+            <th>Resolution Rate</th>
+        </tr>
+        {% for item in department_results %}
+        <tr>
+            <td>{{ item.department }}</td>
+            <td>{{ item.total }}</td>
+            <td>{{ item.resolved }}</td>
+            <td>{{ item.resolution_rate }}%</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <h2>Incidents by Priority</h2>
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Priority</th>
+            <th>Total Incidents</th>
+        </tr>
+        {% for item in priority_stats %}
+        <tr>
+            <td>{{ item.priority }}</td>
+            <td>{{ item.total }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <h2>Priority Distributrion</h2>
+    <div style="width: 400px; max-width: 100%;">
+        <canvas id="priorityChart"></canvas>
+    </div>
     <h2>Incidents by Department Chart</h2>
     <div style="width: 100%; max-width: 700px;">
         <canvas id="departmentChart"></canvas>
     </div>
+    <h2>Monthly Incident Trends</h2>
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Month</th>
+            <th>Total Incidents</th>
+        </tr>
+        {% for item in monthly_stats %}
+        <tr>
+            <td>{{ item.month }}</td>
+            <td>{{ item.total }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <h2>Monthly Incident Trend</h2>
+    <div style="width:600px; max-width: 100%;">
+    <canvas id="monthlyChart"></canvas></div>
+    <p>
     <script>
         const departmentLables = [
             {% for item in department_stats %}
@@ -123,8 +178,69 @@
                 }
             }
         });
+
+        const priorityLabels = [
+            {% for item in priority_stats %}
+            {{ item.priority | tojson }}
+            {% if not loop.last %},{% endif %}
+            {% endfor %}
+        ];
+        const priorityTotals = [
+            {% for item in priority_stats %}
+            {{ item.total }}{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ];
+        const priorityCtx = document.getElementById('priorityChart');
+        new Chart(priorityCtx, {
+            type: 'doughnut',
+            data: {
+                labels: priorityLabels,
+                datasets: [{
+                    label: 'Incidents',
+                    data: priorityTotals
+                }]
+            },
+            options: {
+                responsive: true
+            }
+        });
+        const monthlyLabels = [
+            {% for item in monthly_stats %}
+            {{ item.month | tojson }}
+            {% if not loop.last %},{% endif %}
+            {% endfor %}
+        ];
+        const monthlyTotals = [
+            {% for item in monthly_stats %}
+            {{ item.total }}{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ];
+        const monthlyCtx = document.getElementById('monthlyChart');
+        new Chart(monthlyCtx, {
+            type: 'line',
+            data: {
+                labels: monthlyLabels,
+                datasets: [{
+                    label: 'Monthly Incidents',
+                    data: monthlyTotals,
+                    tension: 0.3,
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
     </script>
-    <p>
+    
         <a href="/">Report new incident</a>
     </p>
     <h2>Reported Incidents</h2>

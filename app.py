@@ -13,36 +13,50 @@ def home():
 
 @app.route("/report", methods=["POST"])
 def report_incident():
-    department = request.form["department"]
-    user_role = request.form["user_role"]
-    category = request.form["category"]
-    description = request.form["description"]
-    priority = request.form["priority"]
+    department = request.form.get("department","").strip()
+    user_role = request.form.get("user_role","").strip()
+    category = request.form.get("category","").strip()
+    description = request.form.get("description","").strip()
+    priority = request.form.get("priority","").strip()
+    if not all([department, user_role, category, description, priority]): return "All fields are required.", 400
+    valid_departments = ["Reception", "Triage", "Clinician", "Laboratory", "Pharmacy", "Inpatient"]
+    valid_priorities = ["Low", "Medium", "High", "Critical"]
+    if department not in valid_departments:
+        return "Invalid Department.", 400
+    if priority not in valid_priorities:
+        return "Invalid Priority.", 400
+    try:
+        connection = get_connection()
 
-    connection = get_connection()
-    connection.execute("""INSERT INTO incidents (
-        incident_date,
+        connection.execute("""INSERT INTO incidents (
+            incident_date,
+            department,
+            user_role,
+            category,
+            description,
+            priority, 
+            status
+        )
+        VALUES
+        (datetime('now'), ?, ?, ?, ?, ?, ?)
+        """, (
         department,
         user_role,
         category,
         description,
-        priority, 
-        status
-    )
-    VALUES
-    (datetime('now'), ?, ?, ?, ?, ?, ?)
-    """, (
-    department,
-    user_role,
-    category,
-    description,
-    priority,
-    "Open"))
+        priority,
+        "Open"))
 
-    connection.commit()
-    connection.close()
+        connection.commit()
+        return "<h1> Incident reported successfully!</h1>"
+    except Exception as error:
+        print("Database error:", error)
+        return "Unable to report incident. Please try again.", 500
+    finally:
+        if 'connection' in locals():
+            connection.close()
 
-    return "<h1> Incident reported successfully!</h1>"
+    
 @app.route("/dashboard")
 def dashboard():
     department = request.args.get("department", "")#reads the department selected
@@ -91,8 +105,50 @@ def dashboard():
     total = performance["total"]
     resolved = performance["resolved"]
     resolution_rate = (resolved / total * 100)if total > 0 else 0
+    average_resolution = connection.execute("""
+    SELECT AVG((julianday(date_resolved) - julianday(incident_date)) * 24)
+    AS average_hours
+    FROM incidents
+    WHERE status = 'Resolved'
+    AND date_resolved IS NOT NULL""").fetchone()
+    average_hours = average_resolution["average_hours"] or 0
 
+    priority_stats = connection.execute("""
+    SELECT priority,
+    COUNT(*) AS total
+    FROM incidents
+    GROUP BY priority
+    ORDER BY total DESC""").fetchall()
+
+    monthly_stats = connection.execute("""
+    SELECT strftime('%Y-%m', incident_date) AS month, COUNT(*) AS total
+    FROM incidents
+    GROUP BY month
+    ORDER BY month ASC""").fetchall()
+
+    department_performance = connection.execute("""
+    SELECT department, 
+    COUNT(*) AS total,
+    SUM(CASE WHEN status = 'Resolved' THEN 1 ELSE 0 END) AS resolved
+    FROM incidents
+    GROUP BY department
+    ORDER BY total DESC""")
+
+    department_results = []
+    for item in department_performance:
+        total = item["total"]
+        resolved = item["resolved"]
+        resolution_rate = (resolved / total * 100) if total > 0 else 0
+        department_results.append({
+            "department": item["department"],
+            "total": total,
+            "resolved": resolved,
+            "resolution_rate": round(resolution_rate, 1)
+        })
+    department_results.sort(key=lambda item:item["resolution_rate"], reverse=True)
     connection.close()
+
+
 
     departments = [
         "Reception",
@@ -117,8 +173,12 @@ def dashboard():
     search=search,
     stats=stats,
     department_stats=department_stats,
-    resolution_rate=round(resolution_rate, 1))
-    # resolution_rate=round(resolution_rate, 1)), #remember user selection
+    resolution_rate=round(resolution_rate, 1),
+    average_hours=round(average_hours, 2),
+    priority_stats=priority_stats,
+    monthly_stats=monthly_stats,
+    department_performance=department_performance,
+    department_results=department_results)#remember user selection
 
 @app.route("/update_status/<int:incident_id>", methods=["POST"])
 def update_status(incident_id):
