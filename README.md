@@ -8,6 +8,19 @@ HIS Incident Manager is a web-based application developed to support the reporti
 The application provides a central platform for recording system issues, assigning incidents to support personnel, monitoring resolution progress and analysing support performance.
 
 The project is designed as a practical demonstration of software development, database management and health information systems support skills.
+## Application Screenshots
+
+### Home Page – Incident Reporting
+![Incident Reporting](screenshots/homepage.png)
+
+### Dashboard – Incident Overview
+![Incident Dashboard](screenshots/reportedincidents.png)
+
+### Incident Management
+![Manage Incident](screenshots/manageIncident.png)
+
+### Analytics and Performance
+![Incident Analytics](screenshots/summarycards.png)
 
 ## 2. Project Objectives
 

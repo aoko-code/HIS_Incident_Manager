@@ -54,6 +54,7 @@
             <p>{{ average_hours }} hrs</p>
         </div>        
     </div>
+    <a href="/">Report new incident</a>
     <h2>Incidents by Department</h2>
     <table border="1" cellpadding="8">
         <thead>
@@ -241,7 +242,7 @@
         });
     </script>
     
-        <a href="/">Report new incident</a>
+
     </p>
     <h2>Reported Incidents</h2>
     <form action="/dashboard" method="GET">
@@ -281,7 +282,7 @@
                 <th>Priority</th>
                 <th>Description</th>
                 <th>Status</th>
-                <th>Action</th>
+                <!-- <th>Action</th> -->
                 <th>Manage</th>
             </tr>
         </thead>
@@ -295,7 +296,7 @@
                 <td>{{ incident.priority }}</td>
                 <td>{{ incident.description }}</td>
                 <td>{{ incident.status }}</td>
-                <td> 
+                <!-- <td> 
                     <form action="/update_status/{{ incident.id }}" method="POST">
                         <select name="status" id="">
                             <option>Open</option>
@@ -305,7 +306,7 @@
                         </select>
                         <button type="submit">Update</button>
                     </form>
-                </td>
+                </td> -->
                 <td>
                     <a href="/manage/{{ incident.id }}">Manage</a>
                 </td>

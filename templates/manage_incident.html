@@ -12,6 +12,9 @@
     <p><strong>Current status: </strong>{{ incident.status }}</p>
 
     <form method="POST">
+        {% if error %}
+        <p style="color: red;">{{ error }}</p>
+        {% endif %}
         <label>Assigned Technician</label>
         <input type="text" name="assigned_to" value="{{ incident.assigned_to or '' }}">
         <br>

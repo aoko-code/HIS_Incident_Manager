@@ -202,8 +202,7 @@ def manage_incident(incident_id):
         status = request.form["status"]
         resolution = request.form["resolution"].strip()
         if status == "Resolved" and not resolution:
-            incident = connection.execute(
-                "SELECT * FROM incidents WHERE id = ?", (incident_id)).fetchone()
+            incident = connection.execute("""SELECT * FROM incidents WHERE id = ?""", (incident_id,)).fetchone()
             connection.close()
             return render_template(
                 "manage_incident.html",
