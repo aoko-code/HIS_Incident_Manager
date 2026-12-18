@@ -1,6 +1,7 @@
 import sqlite3
+import os
 
-DATABASE = "incidents.db"
+DATABASE = os.environ.get("DATABASE_PATH", "incidents.db")
 
 def get_connection():
     connection = sqlite3.connect(DATABASE)
@@ -24,6 +25,45 @@ def create_table():
 
     )""")
     connection.commit()
+    connection.close()
+
+def insert_sample_data():
+    connection =get_connection()
+
+    count = connection.execute("SELECT COUNT(*) FROM incidents").fetchone()[0]
+    if count == 0:
+        sample_incidents = [
+            (
+                "2026-12-10 08:30:00",
+                "Reception",
+                "Receptionist",
+                "System Error",
+                "Patient registration page fails to load.",
+                "High",
+                "Open"
+            ),
+            (
+                "2026-12-11 10:15:00",
+                "Pharmacy",
+                "Pharmacist",
+                "Access Issue",
+                "Unable to access prescription module.",
+                "Critical",
+                "In Progress"
+            ),
+            (
+                "2026-12-12 14:00:00",
+                "Laboratory",
+                "Lab Technician",
+                "Performance Issue",
+                "Laboratory results page loads slowly.",
+                "Medium",
+                "Resolved"
+            ),
+        ]
+        connection.executemany("""INSERT INTO incidents (incident_date, department, user_role, category, description, priority, status)
+        VALUES(?, ?, ?, ?, ?, ?, ?)""", sample_incidents)
+        connection.commit()
     connection.close()
 
 if __name__ == "__main__":

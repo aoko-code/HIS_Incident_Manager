@@ -1,10 +1,11 @@
 from flask import Flask, render_template, request, redirect
-from database import get_connection, create_table
+from database import get_connection, create_table, insert_sample_data
 from datetime import datetime
 
 app = Flask(__name__)
 
 create_table()
+insert_sample_data()
 
 #homepage
 @app.route("/")
